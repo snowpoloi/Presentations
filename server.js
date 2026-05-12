@@ -1,4 +1,5 @@
 const http = require("node:http");
+const crypto = require("node:crypto");
 const fs = require("node:fs/promises");
 const path = require("node:path");
 
@@ -6,6 +7,9 @@ const root = __dirname;
 const port = Number(process.env.PORT || 3000);
 const contentFile = process.env.CONTENT_FILE || path.join(root, "data", "content.json");
 const editPassword = process.env.EDIT_PASSWORD || "";
+const editPasswordHash =
+  process.env.EDIT_PASSWORD_HASH ||
+  "90e3ebdb132826b1d5ebf405ac207cdfbf9285f8377dc2e9dd57de312dc79800";
 const maxBodySize = 1024 * 1024;
 const mimeTypes = {
   ".html": "text/html; charset=utf-8",
@@ -75,10 +79,15 @@ const readContent = async () => {
 };
 
 const validatePassword = (password) => {
-  if (!editPassword) {
+  if (!editPassword && !editPasswordHash) {
     return "Δεν έχει οριστεί κωδικός επεξεργασίας στον server.";
   }
-  if (password !== editPassword) {
+
+  const isValid = editPassword
+    ? password === editPassword
+    : crypto.createHash("sha256").update(password || "").digest("hex") === editPasswordHash;
+
+  if (!isValid) {
     return "Λάθος κωδικός επεξεργασίας.";
   }
   return "";
