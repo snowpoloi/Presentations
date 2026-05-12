@@ -1,0 +1,12 @@
+{
+  "name": "digital-growth-plan-presentation",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Editable Digital Growth Plan presentation site.",
+  "scripts": {
+    "start": "node server.js"
+  },
+  "engines": {
+    "node": ">=20"
+  }
+}
